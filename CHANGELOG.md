@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - (**WebView**) Pass `evaluateJavascript` results to extensions serialized as JSON, like Android
+- (**WebView**) Fix `evaluateJavascript` not returning the result of multi-line scripts
 
 ## [v2.4.2373] - 2026-11-21
 

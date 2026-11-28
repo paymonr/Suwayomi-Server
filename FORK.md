@@ -107,3 +107,9 @@ APIs for suwayomi-dm, so it stops reading the whole library, writing to the data
   page count above 0 is required when marking downloaded, and clearing the flag leaves it alone.
 - **`DownloadType.failureReason { exception message }`** — why the last attempt failed: the exception's class name
   and message, as the downloader's `failed due to` log line prints them. The log line is unchanged.
+
+## Fixes (2026-11)
+
+- **ComicInfo.xml** — the characters XML 1.0 can't carry (most control characters, half surrogate pairs, U+FFFE and
+  U+FFFF) are dropped from a chapter's name and the other text written to `ComicInfo.xml`. One in a chapter name
+  used to fail the whole download with an `IllegalArgumentException` from the XML writer, on every attempt.

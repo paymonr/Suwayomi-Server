@@ -113,3 +113,9 @@ APIs for suwayomi-dm, so it stops reading the whole library, writing to the data
 - **ComicInfo.xml** — the characters XML 1.0 can't carry (most control characters, half surrogate pairs, U+FFFE and
   U+FFFF) are dropped from a chapter's name and the other text written to `ComicInfo.xml`. One in a chapter name
   used to fail the whole download with an `IllegalArgumentException` from the XML writer, on every attempt.
+- **Android stubs pinned** — `build.gradle.kts` reads `com.github.Suwayomi:android-jar:1.0.0` from upstream's
+  `android-jar` branch at commit `3983289d` (2025-12-17, jar SHA-1 `9eec018b…`), not from the branch's tip.
+  Upstream replaces that jar in place whenever AndroidCompat takes over a class (2026-11-01, 11-07 and 11-21 so
+  far), and the newer jars no longer hold classes this fork's AndroidCompat compiles against
+  (`android.content.res.Configuration`, `RenderProcessGoneDetail`), so a build on a clean machine failed.
+  **Unpin when the fork moves to a newer upstream base.**

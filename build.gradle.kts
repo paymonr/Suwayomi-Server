@@ -22,7 +22,9 @@ allprojects {
     repositories {
         mavenCentral()
         google()
-        maven("https://github.com/Suwayomi/Suwayomi-Server/raw/android-jar/")
+        // Pinned to a commit. Upstream rewrites its android-jar branch in place: same version, fewer classes each
+        // time AndroidCompat implements one itself. This fork's AndroidCompat needs the jar as it was at v2.4.2366.
+        maven("https://github.com/Suwayomi/Suwayomi-Server/raw/3983289d9481a8ba99c0b16350b27f41364906a2/")
         maven("https://jitpack.io")
         maven("https://jogamp.org/deployment/maven")
         maven("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies")

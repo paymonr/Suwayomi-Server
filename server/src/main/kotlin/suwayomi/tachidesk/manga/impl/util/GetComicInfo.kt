@@ -33,8 +33,8 @@ fun getComicInfo(
         Instant.ofEpochMilli(dateUpload).atZone(ZoneId.systemDefault()).toLocalDate()
 
     return ComicInfo(
-        title = ComicInfo.Title(chapter[ChapterTable.name]),
-        series = ComicInfo.Series(manga[MangaTable.title]),
+        title = ComicInfo.Title(chapter[ChapterTable.name].xmlSafe()),
+        series = ComicInfo.Series(manga[MangaTable.title].xmlSafe()),
         number =
             chapter[ChapterTable.chapter_number].takeIf { it >= 0 }?.let {
                 if ((it.rem(1) == 0.0f)) {
@@ -43,17 +43,17 @@ fun getComicInfo(
                     ComicInfo.Number(it.toString())
                 }
             },
-        web = ComicInfo.Web(chapterUrl),
-        summary = manga[MangaTable.description]?.let { ComicInfo.Summary(it) },
-        writer = manga[MangaTable.author]?.let { ComicInfo.Writer(it) },
-        penciller = manga[MangaTable.artist]?.let { ComicInfo.Penciller(it) },
-        translator = chapter[ChapterTable.scanlator]?.let { ComicInfo.Translator(it) },
-        genre = manga[MangaTable.genre]?.let { ComicInfo.Genre(it) },
+        web = ComicInfo.Web(chapterUrl.xmlSafe()),
+        summary = manga[MangaTable.description]?.let { ComicInfo.Summary(it.xmlSafe()) },
+        writer = manga[MangaTable.author]?.let { ComicInfo.Writer(it.xmlSafe()) },
+        penciller = manga[MangaTable.artist]?.let { ComicInfo.Penciller(it.xmlSafe()) },
+        translator = chapter[ChapterTable.scanlator]?.let { ComicInfo.Translator(it.xmlSafe()) },
+        genre = manga[MangaTable.genre]?.let { ComicInfo.Genre(it.xmlSafe()) },
         publishingStatus =
             ComicInfo.PublishingStatusTachiyomi(
                 ComicInfoPublishingStatus.toComicInfoValue(manga[MangaTable.status].toLong()),
             ),
-        categories = categories?.let { ComicInfo.CategoriesTachiyomi(it.joinToString()) },
+        categories = categories?.let { ComicInfo.CategoriesTachiyomi(it.joinToString().xmlSafe()) },
         inker = null,
         colorist = null,
         letterer = null,
@@ -93,4 +93,26 @@ fun createComicInfoFile(
         val comicInfoString = Injekt.get<XML>().encodeToString(ComicInfo.serializer(), comicInfo)
         it.write(comicInfoString.toByteArray())
     }
+}
+
+/**
+ * Drops the characters XML 1.0 has no way to write (most control characters, half surrogate pairs, U+FFFE and
+ * U+FFFF). Sources send them now and then, and one in a chapter name failed the whole download.
+ */
+internal fun String.xmlSafe(): String {
+    val out = StringBuilder(length)
+    var i = 0
+    while (i < length) {
+        val codePoint = codePointAt(i)
+        val writable =
+            codePoint == 0x9 ||
+                codePoint == 0xA ||
+                codePoint == 0xD ||
+                codePoint in 0x20..0xD7FF ||
+                codePoint in 0xE000..0xFFFD ||
+                codePoint in 0x10000..0x10FFFF
+        if (writable) out.appendCodePoint(codePoint)
+        i += Character.charCount(codePoint)
+    }
+    return out.toString()
 }

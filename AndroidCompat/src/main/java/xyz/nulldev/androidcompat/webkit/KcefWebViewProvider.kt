@@ -333,7 +333,9 @@ class KcefWebViewProvider(
                 browser.executeJavaScript(js, "SUWAYOMI ${it.toNice()}", 0)
             }
 
-            handler.post { viewClient.onPageStarted(view, frame.url, null) }
+            // read now: the frame may not be valid in the handler anymore
+            val url = pageStartedUrl(frame.url, frame.isMain) ?: return
+            handler.post { viewClient.onPageStarted(view, url, null) }
         }
     }
 

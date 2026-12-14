@@ -119,3 +119,12 @@ APIs for suwayomi-dm, so it stops reading the whole library, writing to the data
   far), and the newer jars no longer hold classes this fork's AndroidCompat compiles against
   (`android.content.res.Configuration`, `RenderProcessGoneDetail`), so a build on a clean machine failed.
   **Unpin when the fork moves to a newer upstream base.**
+
+## Fixes (2026-12)
+
+- **v2.4.2373 merged** (PR #32) — the stable security hotfix; the reported version is now `v2.4.2373`.
+- **onPageStarted** (PR #32) — called for the main frame only and never with a null URL, as on Android (upstream
+  #2544). keiyoushi's `runWebView` threw on the null URL, so AllManga's chapter script never ran.
+- **Adjustable Chromium flags** — `-Dsuwayomi.fork.cefArgsRemove=…` drops default KCEF flags (by name) and
+  `-Dsuwayomi.fork.cefArgsAdd=…` appends flags, both comma separated; unset, nothing changes (`ForkCefArgs`). For
+  trying software WebGL against Cloudflare's Turnstile: KCEF's default `--disable-gpu` leaves pages with no WebGL.

@@ -12,7 +12,7 @@ const val MainClass = "suwayomi.tachidesk.MainKt"
 // should be bumped with each stable release
 // fork: report the upstream base version, so WebUI/server compatibility checks (WebInterfaceManager) match what
 // this fork actually contains; fork builds are told apart by the revision (r<commit count>-fork)
-const val FORK_BASE_VERSION = "v2.4.2366"
+const val FORK_BASE_VERSION = "v2.4.2373"
 val getTachideskVersion = { FORK_BASE_VERSION }
 
 val webUIRevisionTag = "r3518"

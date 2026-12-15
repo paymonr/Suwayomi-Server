@@ -25,6 +25,7 @@ import org.cef.CefApp
 import org.cef.CefSettings.LogSeverity
 import org.cef.SystemBootstrap
 import suwayomi.tachidesk.server.ApplicationDirs
+import suwayomi.tachidesk.server.fork.ForkCefArgs
 import suwayomi.tachidesk.server.generated.BuildConfig
 import suwayomi.tachidesk.server.serverConfig
 import uy.kohesive.injekt.Injekt
@@ -163,16 +164,19 @@ object CEFManager {
                 val config =
                     JCefAppConfig.getInstance(cefDir.toString(), false).apply {
                         appArgsAsList.addAll(
-                            arrayOf(
-                                "--disable-gpu",
-                                // #1486 needed to be able to render without a window
-                                "--off-screen-rendering-enabled",
-                                // #1489 since /dev/shm is restricted in docker (OOM)
-                                "--disable-dev-shm-usage",
-                                // #1723 support Widevine (incomplete)
-                                "--enable-widevine-cdm",
-                                // #1736 JCEF does implement stack guards properly
-                                "--change-stack-guard-on-fork=disable",
+                            // fork: -Dsuwayomi.fork.cefArgsRemove / cefArgsAdd adjust these (ForkCefArgs)
+                            ForkCefArgs.fromProperties(
+                                listOf(
+                                    "--disable-gpu",
+                                    // #1486 needed to be able to render without a window
+                                    "--off-screen-rendering-enabled",
+                                    // #1489 since /dev/shm is restricted in docker (OOM)
+                                    "--disable-dev-shm-usage",
+                                    // #1723 support Widevine (incomplete)
+                                    "--enable-widevine-cdm",
+                                    // #1736 JCEF does implement stack guards properly
+                                    "--change-stack-guard-on-fork=disable",
+                                ),
                             ),
                         )
                         cefSettings.apply {

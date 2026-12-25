@@ -185,6 +185,12 @@ tasks {
         destinationDirectory.set(File("$rootDir/server/build"))
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
         mergeServiceFiles("META-INF/services")
+        // AndroidCompat's own android.* classes (Resources, Configuration, DisplayMetrics, ...) also exist in the
+        // android-jar stubs. With INCLUDE both copies land in the jar and the JVM loads the later one, the stub
+        // ("Stub!"). Keep only the first copy, AndroidCompat's, for android.* classes.
+        filesMatching("android/**/*.class") {
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        }
         dependencies {
             // The deprecated GraalVM js-community POM chain declares `<type>pom</type>`
             // dependencies, which puts literal .pom artifacts on the resolved classpath.
